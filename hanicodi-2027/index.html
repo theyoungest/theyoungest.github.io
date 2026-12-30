@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d6b5d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1317" media="(prefers-color-scheme: dark)">
+<meta name="description" content="2027년 한의원 청구조합 최종선택 95건을 약별로 조회하는 페이지">
+<title>2027년 청구조합 조회</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --pad: 20px;
+  --bg:#f3f5f7;
+  --surface:#ffffff;
+  --surface-2:#f7f9fb;
+  --text:#18222e;
+  --muted:#5b6a79;
+  --border:#e2e7ed;
+  --border-strong:#cbd5df;
+  --accent:#0d6b5d;
+  --accent-ink:#ffffff;
+  --accent-weak:#e2f2ef;
+  --accent-border:#9ed3c8;
+  --chip-bg:#ffffff;
+  --chip-text:#283544;
+  --pill-bg:#e9eef3;
+  --pill-text:#26323f;
+  --seg-active-bg:#ffffff;
+  --amber-bg:#FFF2CC;
+  --amber-hover:#FFE9A6;
+  --amber-border:#E0B13A;
+  --amber-text:#6b4a00;
+  --amber-pill:#F7C948;
+  --amber-pill-text:#3b2a00;
+  --table-head:#eff3f6;
+  --header-from:#0d6b5d;
+  --header-to:#0a5146;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.05);
+  --radius:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1317;
+    --surface:#161e25;
+    --surface-2:#1c262e;
+    --text:#e8eef4;
+    --muted:#95a4b2;
+    --border:#28333d;
+    --border-strong:#3a4856;
+    --accent:#56d6bd;
+    --accent-ink:#05231e;
+    --accent-weak:#12332c;
+    --accent-border:#2c7d6e;
+    --chip-bg:#1a232b;
+    --chip-text:#dce6ef;
+    --pill-bg:#24313c;
+    --pill-text:#d6e0ea;
+    --seg-active-bg:#3b4d5d;
+    --amber-bg:#3c3213;
+    --amber-hover:#463a16;
+    --amber-border:#8f7222;
+    --amber-text:#ffe08a;
+    --amber-pill:#c99a1e;
+    --amber-pill-text:#1f1700;
+    --table-head:#1a232b;
+    --header-from:#11443c;
+    --header-to:#0b2e28;
+    --shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+[hidden]{display:none !important}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 var(--pad)}
+
+/* Header */
+.site-header{background:linear-gradient(135deg,var(--header-from),var(--header-to));color:#fff;padding:22px 0 20px}
+.site-header h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.site-header .subtitle{margin:5px 0 0;font-size:13px;opacity:.9;letter-spacing:.01em}
+
+/* Sticky controls */
+.controls{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--border);padding:11px 0 10px;box-shadow:0 2px 8px rgba(16,24,40,.04)}
+.search-row{display:flex;align-items:center;gap:8px}
+.search-box{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+.search-icon{position:absolute;left:12px;width:18px;height:18px;color:var(--muted);pointer-events:none}
+#search{width:100%;height:42px;padding:0 42px 0 38px;border:1.5px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);font-size:16px;font-family:inherit;line-height:1.2;appearance:none;-webkit-appearance:none;outline:none;transition:border-color .12s,box-shadow .12s}
+#search::placeholder{color:var(--muted);opacity:.85}
+#search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+#search::-webkit-search-cancel-button,#search::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.clear-btn{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:none;border-radius:50%;background:var(--pill-bg);color:var(--pill-text);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+.clear-btn:hover{background:var(--border-strong)}
+
+.drug-group{display:flex;align-items:center;gap:8px;margin-top:9px}
+.filter-label{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.chip{appearance:none;border:1px solid var(--border-strong);background:var(--chip-bg);color:var(--chip-text);border-radius:999px;padding:4px 10px;font-size:13px;line-height:1.35;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.chip:hover{border-color:var(--accent-border)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.chip .cnt{font-variant-numeric:tabular-nums;opacity:.72;font-weight:600}
+.chip[aria-pressed="true"] .cnt{opacity:.85}
+
+.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:9px}
+.seg-group{display:flex;align-items:center;gap:6px;min-width:0}
+.seg{display:inline-flex;background:var(--pill-bg);border-radius:9px;padding:3px;gap:2px}
+.seg button{appearance:none;border:none;background:transparent;color:var(--pill-text);font-size:13px;line-height:1.3;padding:4px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s}
+.seg button[aria-pressed="true"]{background:var(--seg-active-bg);color:var(--text);font-weight:700;box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.reset-btn{margin-left:auto;appearance:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);font-size:13px;line-height:1.3;padding:6px 12px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:color .12s,border-color .12s,background .12s}
+.reset-btn:hover{color:var(--accent);border-color:var(--accent-border)}
+.reset-btn.active{color:var(--accent);border-color:var(--accent-border);background:var(--accent-weak);font-weight:700}
+
+/* Summary */
+.summary-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:14px 0 10px;font-size:13px;color:var(--muted)}
+.summary-count{font-size:15px;font-weight:700;color:var(--text);margin-right:2px;white-space:nowrap}
+.summary-count b{color:var(--accent);font-weight:800}
+.cond{display:inline-flex;align-items:center;background:var(--accent-weak);border:1px solid var(--accent-border);color:var(--accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;line-height:1.4;word-break:keep-all}
+.legend{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap}
+.swatch{width:12px;height:12px;border-radius:3px;background:var(--amber-bg);border:1px solid var(--amber-border)}
+
+/* Desktop table */
+.desktop-view{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow-x:auto;margin-bottom:20px}
+table.result{width:100%;border-collapse:collapse;font-size:13.5px}
+table.result thead th{background:var(--table-head);color:var(--muted);font-size:12px;font-weight:700;text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);white-space:nowrap;letter-spacing:.01em}
+table.result thead th.num{text-align:right}
+table.result tbody td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;line-height:1.4}
+table.result tbody tr:last-child td{border-bottom:none}
+table.result tbody tr.item:hover td{background:var(--surface-2)}
+table.result tbody tr.item.highlight td{background:var(--amber-bg)}
+table.result tbody tr.item.highlight:hover td{background:var(--amber-hover)}
+table.result tbody tr.item.highlight td:first-child{box-shadow:inset 3px 0 0 var(--amber-border)}
+table.result td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+table.result td.c-copy{width:1%;white-space:nowrap;text-align:right;padding-left:4px}
+.c-drug{white-space:nowrap}
+.drug-code{display:inline-block;min-width:22px;text-align:center;font-size:11px;font-weight:700;color:var(--muted);background:var(--pill-bg);border-radius:5px;padding:1px 4px;margin-right:6px;font-variant-numeric:tabular-nums;vertical-align:1px}
+.drug-name{font-weight:700;letter-spacing:-.01em}
+.drug-price{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap}
+.badge.exam.first{background:var(--accent-weak);color:var(--accent)}
+.badge.exam.re{background:var(--pill-bg);color:var(--pill-text)}
+.badge.time{background:var(--pill-bg);color:var(--pill-text)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--pill-bg);color:var(--pill-text);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.55}
+.pill.amber{background:var(--amber-pill);color:var(--amber-pill-text);font-weight:800;box-shadow:inset 0 0 0 1px var(--amber-border)}
+.unit{font-size:11px;font-weight:600;margin-left:1px;opacity:.8}
+.pill .unit{opacity:.75}
+.dim{color:var(--muted);opacity:.5}
+.copy-btn{appearance:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);border-radius:8px;padding:0 8px;height:28px;font-size:12px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
+.copy-btn:hover{background:var(--accent-weak);color:var(--accent);border-color:var(--accent-border)}
+.copy-btn svg{width:13px;height:13px;flex:none}
+.copy-btn.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* Mobile cards */
+.mobile-view{display:none}
+.mcard{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);padding:12px 13px}
+.mcard.highlight{background:var(--amber-bg);border-color:var(--amber-border);box-shadow:inset 3px 0 0 var(--amber-border),var(--shadow)}
+.mcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.mcard-drug{font-size:16px;line-height:1.35;min-width:0}
+.mcard-drug .drug-name{font-weight:800;letter-spacing:-.01em}
+.mcard-drug .drug-code{vertical-align:2px}
+.mcard-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.mcard-money{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:9px}
+.mcard-money .money{display:inline-flex;align-items:baseline;gap:4px;font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mcard-money .money .label{font-size:11px;font-weight:600;color:var(--muted)}
+.mcard-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.tag{display:inline-flex;align-items:baseline;gap:4px;font-size:12px;line-height:1.4;padding:2px 8px;border-radius:6px;background:var(--pill-bg);color:var(--pill-text);font-weight:600;white-space:nowrap}
+.tag .k{font-size:10.5px;font-weight:700;color:var(--muted);opacity:.9}
+.tag.flag{background:var(--accent-weak);color:var(--accent)}
+
+/* Empty state */
+.empty{display:none;text-align:center;padding:44px 18px;border:1px dashed var(--border-strong);border-radius:var(--radius);background:var(--surface);color:var(--muted);margin-bottom:20px}
+.empty.show{display:block}
+.empty strong{display:block;font-size:16px;color:var(--text);margin-bottom:6px}
+.empty-reset{margin-top:14px;appearance:none;border:1px solid var(--accent-border);background:var(--accent-weak);color:var(--accent);font-weight:700;font-size:13px;padding:7px 16px;border-radius:9px;cursor:pointer}
+
+/* Footer */
+.site-footer{border-top:1px solid var(--border);padding:18px 0 36px;color:var(--muted);font-size:12.5px;line-height:1.65}
+.site-footer p{margin:0}
+.site-footer p + p{margin-top:3px}
+.site-footer .meta{margin-top:8px;opacity:.8;font-size:11.5px}
+
+/* Toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:#1f2b36;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:100;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width: 860px){
+  :root{--pad:14px}
+  .site-header{padding:16px 0 14px}
+  .site-header h1{font-size:20px}
+  .controls{padding:9px 0 8px}
+  .desktop-view{display:none}
+  .mobile-view{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+  .drug-group .chips{flex-wrap:nowrap;overflow-x:auto;padding:2px 14px 4px 0;margin-right:-14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .drug-group .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .filter-row{gap:6px 10px}
+  .seg button{padding:4px 8px;font-size:12.5px}
+  .filter-label{font-size:11px}
+  .summary-bar{padding:12px 0 9px}
+  .legend{margin-left:0}
+  .mcard{padding:11px 12px}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <h1>2027년 청구조합 조회</h1>
+    <p class="subtitle">2027년 정식 수가 · 총 95건 · 약 없음 + 17종</p>
+  </div>
+</header>
+
+<section class="controls" aria-label="검색 및 필터">
+  <div class="wrap">
+    <div class="search-row">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="search" type="search" inputmode="search" placeholder="약명, 침술, 특수침, 비고 검색" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="조합 검색">
+        <button id="clearSearch" type="button" class="clear-btn" aria-label="검색어 지우기" hidden>×</button>
+      </div>
+    </div>
+
+    <div class="drug-group">
+      <span class="filter-label">약</span>
+      <div class="chips" id="drugChips" role="group" aria-label="약 선택"></div>
+    </div>
+
+    <div class="filter-row">
+      <div class="seg-group">
+        <span class="filter-label">진찰료</span>
+        <div class="seg" id="examSeg" role="group" aria-label="진찰료 필터"></div>
+      </div>
+      <div class="seg-group">
+        <span class="filter-label">시간</span>
+        <div class="seg" id="timeSeg" role="group" aria-label="시간구분 필터"></div>
+      </div>
+      <div class="seg-group">
+        <span class="filter-label">본인부담금</span>
+        <div class="seg" id="selfSeg" role="group" aria-label="본인부담금 필터"></div>
+      </div>
+      <button id="resetBtn" type="button" class="reset-btn">초기화</button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="summary-bar" id="summary" aria-live="polite"></div>
+
+  <div class="desktop-view" id="desktopView">
+    <table class="result" aria-label="2027년 청구조합 목록">
+      <thead>
+        <tr>
+          <th scope="col">보험약</th>
+          <th scope="col">진찰료</th>
+          <th scope="col">시간</th>
+          <th scope="col">변증</th>
+          <th scope="col">침술</th>
+          <th scope="col">특수침</th>
+          <th scope="col">열치료</th>
+          <th scope="col">비고</th>
+          <th scope="col" class="num">총액</th>
+          <th scope="col" class="num">본인부담금</th>
+          <th scope="col"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">복사</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="mobile-view" id="mobileView"></div>
+
+  <div class="empty" id="emptyState">
+    <strong>조건에 맞는 조합이 없습니다</strong>
+    검색어나 필터를 바꿔 보세요.
+    <br><button type="button" class="empty-reset" id="resetEmpty">전체 95건 보기</button>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>기준: 202700 예상수가 선택본 90건 + 202701 정식수가 추가 선택본 5건</p>
+    <p>참고용 자료이며 실제 청구 결과를 보장하지 않음</p>
+    <p class="meta">원본: 2027년 청구조합 최종선택 95건 · 2026-12-30 작성</p>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = [{"code":"","name":"약 없음","price":"","drug":"약 없음","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"","spec":"투자,관절","heat":"","note":"복합상병","total":"24,990","self":"4,900"},{"code":"","name":"약 없음","price":"","drug":"약 없음","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체+자락","spec":"관절","heat":"HOT","note":"","total":"24,900","self":"4,900"},{"code":"01","name":"가미소요산","price":"1263","drug":"가미소요산 1263","exam":"초진","time":"평일,주간","varjeung":"","acu":"이체","spec":"복강","heat":"","note":"","total":"29,950","self":"5,900"},{"code":"01","name":"가미소요산","price":"1263","drug":"가미소요산 1263","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체+자락","spec":"투자,관절","heat":"","note":"복합상병","total":"29,870","self":"5,900"},{"code":"01","name":"가미소요산","price":"1263","drug":"가미소요산 1263","exam":"재진야간","time":"공휴,야간","varjeung":"변증","acu":"경혈","spec":"투자","heat":"","note":"","total":"29,900","self":"5,900"},{"code":"01","name":"가미소요산","price":"1263","drug":"가미소요산 1263","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체","spec":"투자","heat":"HOT","note":"","total":"29,820","self":"5,900"},{"code":"02","name":"갈근탕","price":"769","drug":"갈근탕 769","exam":"초진","time":"평일,주간","varjeung":"","acu":"이체","spec":"투자","heat":"","note":"","total":"29,980","self":"5,900"},{"code":"02","name":"갈근탕","price":"769","drug":"갈근탕 769","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"경혈+사암","spec":"","heat":"","note":"","total":"29,930","self":"5,900"},{"code":"02","name":"갈근탕","price":"769","drug":"갈근탕 769","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,870","self":"5,900"},{"code":"02","name":"갈근탕","price":"769","drug":"갈근탕 769","exam":"재진야간","time":"공휴,야간","varjeung":"변증","acu":"이체+자락","spec":"","heat":"HOT","note":"","total":"29,880","self":"5,900"},{"code":"02","name":"갈근탕","price":"769","drug":"갈근탕 769","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"경혈","spec":"투자,척추","heat":"","note":"복합상병","total":"29,660","self":"5,900"},{"code":"02","name":"갈근탕","price":"769","drug":"갈근탕 769","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"경혈","spec":"투자,관절","heat":"","note":"복합상병","total":"29,530","self":"5,900"},{"code":"04","name":"구미강활탕","price":"1709","drug":"구미강활탕 1709","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자","heat":"","note":"","total":"29,670","self":"5,900"},{"code":"04","name":"구미강활탕","price":"1709","drug":"구미강활탕 1709","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"","spec":"투자","heat":"","note":"","total":"29,630","self":"5,900"},{"code":"04","name":"구미강활탕","price":"1709","drug":"구미강활탕 1709","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,970","self":"5,900"},{"code":"04","name":"구미강활탕","price":"1709","drug":"구미강활탕 1709","exam":"재진야간","time":"공휴,야간","varjeung":"변증","acu":"이체","spec":"","heat":"HOT","note":"","total":"29,980","self":"5,900"},{"code":"04","name":"구미강활탕","price":"1709","drug":"구미강활탕 1709","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체+사암","spec":"투자","heat":"","note":"침술3종","total":"29,770","self":"5,900"},{"code":"06","name":"궁하탕","price":"769","drug":"궁하탕 769","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈+사암","spec":"투자","heat":"","note":"침술3종","total":"29,980","self":"5,900"},{"code":"06","name":"궁하탕","price":"769","drug":"궁하탕 769","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"경혈+사암","spec":"","heat":"","note":"","total":"29,930","self":"5,900"},{"code":"06","name":"궁하탕","price":"769","drug":"궁하탕 769","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,870","self":"5,900"},{"code":"06","name":"궁하탕","price":"769","drug":"궁하탕 769","exam":"재진야간","time":"공휴,야간","varjeung":"변증","acu":"이체+자락","spec":"","heat":"HOT","note":"","total":"29,880","self":"5,900"},{"code":"06","name":"궁하탕","price":"769","drug":"궁하탕 769","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"경혈","spec":"투자,척추","heat":"","note":"복합상병","total":"29,660","self":"5,900"},{"code":"06","name":"궁하탕","price":"769","drug":"궁하탕 769","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"경혈","spec":"투자,관절","heat":"","note":"복합상병","total":"29,530","self":"5,900"},{"code":"15","name":"반하백출천마탕","price":"1971","drug":"반하백출천마탕 1971","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자","heat":"","note":"","total":"29,940","self":"5,900"},{"code":"15","name":"반하백출천마탕","price":"1971","drug":"반하백출천마탕 1971","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"","spec":"투자","heat":"","note":"","total":"29,900","self":"5,900"},{"code":"15","name":"반하백출천마탕","price":"1971","drug":"반하백출천마탕 1971","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"경혈","spec":"관절","heat":"HOT","note":"","total":"29,960","self":"5,900"},{"code":"15","name":"반하백출천마탕","price":"1971","drug":"반하백출천마탕 1971","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체","spec":"투자,척추","heat":"","note":"복합상병","total":"29,870","self":"5,900"},{"code":"15","name":"반하백출천마탕","price":"1971","drug":"반하백출천마탕 1971","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자,복강","heat":"HOT","note":"복합상병","total":"29,860","self":"5,900"},{"code":"15","name":"반하백출천마탕","price":"1971","drug":"반하백출천마탕 1971","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체","spec":"투자,관절","heat":"","note":"복합상병","total":"29,740","self":"5,900"},{"code":"15","name":"반하백출천마탕","price":"1971","drug":"반하백출천마탕 1971","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체+사암","spec":"관절","heat":"","note":"침술3종","total":"29,890","self":"5,900"},{"code":"16","name":"반하사심탕","price":"2764","drug":"반하사심탕 2764","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자","heat":"","note":"","total":"29,890","self":"5,900"},{"code":"16","name":"반하사심탕","price":"2764","drug":"반하사심탕 2764","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"경혈","spec":"","heat":"","note":"","total":"29,840","self":"5,900"},{"code":"16","name":"반하사심탕","price":"2764","drug":"반하사심탕 2764","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체","spec":"관절,복강","heat":"","note":"복합상병","total":"30,000","self":"6,000"},{"code":"16","name":"반하사심탕","price":"2764","drug":"반하사심탕 2764","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"경혈+사암","spec":"복강","heat":"","note":"침술3종","total":"29,870","self":"5,900"},{"code":"16","name":"반하사심탕","price":"2764","drug":"반하사심탕 2764","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체+사암","spec":"복강","heat":"HOT","note":"침술3종","total":"29,800","self":"5,900"},{"code":"16","name":"반하사심탕","price":"2764","drug":"반하사심탕 2764","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,930","self":"5,900"},{"code":"19","name":"보중익기탕","price":"1667","drug":"보중익기탕 1667","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자","heat":"","note":"","total":"29,630","self":"5,900"},{"code":"19","name":"보중익기탕","price":"1667","drug":"보중익기탕 1667","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"","spec":"투자","heat":"","note":"","total":"29,590","self":"5,900"},{"code":"19","name":"보중익기탕","price":"1667","drug":"보중익기탕 1667","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"이체+자락","spec":"관절","heat":"","note":"","total":"29,990","self":"5,900"},{"code":"19","name":"보중익기탕","price":"1667","drug":"보중익기탕 1667","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,930","self":"5,900"},{"code":"19","name":"보중익기탕","price":"1667","drug":"보중익기탕 1667","exam":"재진야간","time":"공휴,야간","varjeung":"변증","acu":"경혈+사암","spec":"","heat":"HOT","note":"","total":"29,940","self":"5,900"},{"code":"19","name":"보중익기탕","price":"1667","drug":"보중익기탕 1667","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체+사암","spec":"투자","heat":"","note":"침술3종","total":"29,730","self":"5,900"},{"code":"22","name":"불환금정기산","price":"1023","drug":"불환금정기산 1023","exam":"초진","time":"평일,주간","varjeung":"변증","acu":"이체","spec":"","heat":"","note":"","total":"29,960","self":"5,900"},{"code":"22","name":"불환금정기산","price":"1023","drug":"불환금정기산 1023","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,860","self":"5,900"},{"code":"22","name":"불환금정기산","price":"1023","drug":"불환금정기산 1023","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체+자락","spec":"투자,척추","heat":"","note":"복합상병","total":"29,760","self":"5,900"},{"code":"22","name":"불환금정기산","price":"1023","drug":"불환금정기산 1023","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체+자락","spec":"투자,관절","heat":"","note":"복합상병","total":"29,630","self":"5,900"},{"code":"22","name":"불환금정기산","price":"1023","drug":"불환금정기산 1023","exam":"재진야간","time":"공휴,야간","varjeung":"변증","acu":"","spec":"투자,복강","heat":"","note":"복합상병","total":"29,980","self":"5,900"},{"code":"22","name":"불환금정기산","price":"1023","drug":"불환금정기산 1023","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"경혈","spec":"투자,척추","heat":"","note":"복합상병","total":"29,920","self":"5,900"},{"code":"22","name":"불환금정기산","price":"1023","drug":"불환금정기산 1023","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"경혈","spec":"투자,관절","heat":"","note":"복합상병","total":"29,790","self":"5,900"},{"code":"23","name":"삼소음","price":"2039","drug":"삼소음 2039","exam":"초진","time":"평일,주간","varjeung":"","acu":"","spec":"투자,척추","heat":"","note":"복합상병","total":"29,990","self":"5,900"},{"code":"23","name":"삼소음","price":"2039","drug":"삼소음 2039","exam":"초진","time":"평일,주간","varjeung":"","acu":"","spec":"투자,관절","heat":"","note":"복합상병","total":"29,860","self":"5,900"},{"code":"23","name":"삼소음","price":"2039","drug":"삼소음 2039","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"","spec":"투자","heat":"","note":"","total":"29,960","self":"5,900"},{"code":"23","name":"삼소음","price":"2039","drug":"삼소음 2039","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체","spec":"투자,관절","heat":"","note":"복합상병","total":"29,800","self":"5,900"},{"code":"23","name":"삼소음","price":"2039","drug":"삼소음 2039","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체+사암","spec":"관절","heat":"","note":"침술3종","total":"29,950","self":"5,900"},{"code":"29","name":"소청룡탕","price":"1510","drug":"소청룡탕 1510","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자","heat":"","note":"","total":"29,480","self":"5,800"},{"code":"29","name":"소청룡탕","price":"1510","drug":"소청룡탕 1510","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"이체+자락","spec":"투자","heat":"","note":"","total":"29,990","self":"5,900"},{"code":"29","name":"소청룡탕","price":"1510","drug":"소청룡탕 1510","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자,척추","heat":"HOT","note":"복합상병","total":"29,910","self":"5,900"},{"code":"29","name":"소청룡탕","price":"1510","drug":"소청룡탕 1510","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,780","self":"5,900"},{"code":"29","name":"소청룡탕","price":"1510","drug":"소청룡탕 1510","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체","spec":"관절","heat":"HOT","note":"","total":"29,920","self":"5,900"},{"code":"36","name":"연교패독산","price":"1567","drug":"연교패독산 1567","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자","heat":"","note":"","total":"29,530","self":"5,900"},{"code":"36","name":"연교패독산","price":"1567","drug":"연교패독산 1567","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자,척추","heat":"HOT","note":"복합상병","total":"29,960","self":"5,900"},{"code":"36","name":"연교패독산","price":"1567","drug":"연교패독산 1567","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,830","self":"5,900"},{"code":"36","name":"연교패독산","price":"1567","drug":"연교패독산 1567","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체","spec":"관절","heat":"HOT","note":"","total":"29,970","self":"5,900"},{"code":"38","name":"오적산","price":"1621","drug":"오적산 1621","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자","heat":"","note":"","total":"29,590","self":"5,900"},{"code":"38","name":"오적산","price":"1621","drug":"오적산 1621","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"","spec":"투자","heat":"","note":"","total":"29,550","self":"5,900"},{"code":"38","name":"오적산","price":"1621","drug":"오적산 1621","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"이체+자락","spec":"관절","heat":"","note":"","total":"29,950","self":"5,900"},{"code":"38","name":"오적산","price":"1621","drug":"오적산 1621","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,890","self":"5,900"},{"code":"38","name":"오적산","price":"1621","drug":"오적산 1621","exam":"재진야간","time":"공휴,야간","varjeung":"변증","acu":"이체","spec":"","heat":"HOT","note":"","total":"29,900","self":"5,900"},{"code":"38","name":"오적산","price":"1621","drug":"오적산 1621","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체+사암","spec":"투자","heat":"","note":"침술3종","total":"29,690","self":"5,900"},{"code":"44","name":"자음강화탕","price":"1249","drug":"자음강화탕 1249","exam":"초진","time":"평일,주간","varjeung":"","acu":"이체","spec":"복강","heat":"","note":"","total":"29,930","self":"5,900"},{"code":"44","name":"자음강화탕","price":"1249","drug":"자음강화탕 1249","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체+자락","spec":"투자,척추","heat":"","note":"복합상병","total":"29,980","self":"5,900"},{"code":"44","name":"자음강화탕","price":"1249","drug":"자음강화탕 1249","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체+자락","spec":"투자,관절","heat":"","note":"복합상병","total":"29,850","self":"5,900"},{"code":"44","name":"자음강화탕","price":"1249","drug":"자음강화탕 1249","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"경혈","spec":"척추,관절","heat":"","note":"복합상병","total":"29,990","self":"5,900"},{"code":"44","name":"자음강화탕","price":"1249","drug":"자음강화탕 1249","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체","spec":"투자","heat":"HOT","note":"","total":"29,800","self":"5,900"},{"code":"45","name":"조위승기탕","price":"723","drug":"조위승기탕 723","exam":"초진","time":"평일,주간","varjeung":"","acu":"이체","spec":"투자","heat":"","note":"","total":"29,940","self":"5,900"},{"code":"45","name":"조위승기탕","price":"723","drug":"조위승기탕 723","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"경혈+사암","spec":"","heat":"","note":"","total":"29,890","self":"5,900"},{"code":"45","name":"조위승기탕","price":"723","drug":"조위승기탕 723","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자,척추","heat":"HOT","note":"복합상병","total":"29,960","self":"5,900"},{"code":"45","name":"조위승기탕","price":"723","drug":"조위승기탕 723","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"이체+사암","spec":"복강","heat":"","note":"침술3종","total":"29,930","self":"5,900"},{"code":"45","name":"조위승기탕","price":"723","drug":"조위승기탕 723","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,830","self":"5,900"},{"code":"45","name":"조위승기탕","price":"723","drug":"조위승기탕 723","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체+자락","spec":"관절","heat":"HOT","note":"","total":"29,970","self":"5,900"},{"code":"49","name":"팔물탕","price":"2221","drug":"팔물탕 2221","exam":"초진","time":"평일,주간","varjeung":"변증","acu":"","spec":"투자","heat":"","note":"","total":"29,920","self":"5,900"},{"code":"49","name":"팔물탕","price":"2221","drug":"팔물탕 2221","exam":"초진","time":"평일,주간","varjeung":"","acu":"이체+자락","spec":"","heat":"HOT","note":"","total":"29,830","self":"5,900"},{"code":"49","name":"팔물탕","price":"2221","drug":"팔물탕 2221","exam":"초진야간","time":"공휴,야간","varjeung":"변증","acu":"","spec":"","heat":"","note":"","total":"29,870","self":"5,900"},{"code":"49","name":"팔물탕","price":"2221","drug":"팔물탕 2221","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체","spec":"투자,관절","heat":"","note":"복합상병","total":"29,990","self":"5,900"},{"code":"49","name":"팔물탕","price":"2221","drug":"팔물탕 2221","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"경혈+자락","spec":"투자","heat":"HOT","note":"","total":"29,530","self":"5,900"},{"code":"50","name":"평위산","price":"685","drug":"평위산 685","exam":"초진","time":"평일,주간","varjeung":"","acu":"이체","spec":"투자","heat":"","note":"","total":"29,900","self":"5,900"},{"code":"50","name":"평위산","price":"685","drug":"평위산 685","exam":"초진야간","time":"공휴,야간","varjeung":"","acu":"경혈+사암","spec":"","heat":"","note":"","total":"29,850","self":"5,900"},{"code":"50","name":"평위산","price":"685","drug":"평위산 685","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자,척추","heat":"HOT","note":"복합상병","total":"29,920","self":"5,900"},{"code":"50","name":"평위산","price":"685","drug":"평위산 685","exam":"재진","time":"평일,주간","varjeung":"변증","acu":"이체+사암","spec":"복강","heat":"","note":"침술3종","total":"29,890","self":"5,900"},{"code":"50","name":"평위산","price":"685","drug":"평위산 685","exam":"재진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자,관절","heat":"HOT","note":"복합상병","total":"29,790","self":"5,900"},{"code":"50","name":"평위산","price":"685","drug":"평위산 685","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체+자락","spec":"관절","heat":"HOT","note":"","total":"29,930","self":"5,900"},{"code":"55","name":"형개연교탕","price":"1323","drug":"형개연교탕 1323","exam":"초진","time":"평일,주간","varjeung":"","acu":"경혈+자락","spec":"투자","heat":"","note":"","total":"29,290","self":"5,800"},{"code":"55","name":"형개연교탕","price":"1323","drug":"형개연교탕 1323","exam":"재진","time":"평일,주간","varjeung":"","acu":"이체+자락","spec":"투자,관절","heat":"","note":"복합상병","total":"29,930","self":"5,900"},{"code":"55","name":"형개연교탕","price":"1323","drug":"형개연교탕 1323","exam":"재진야간","time":"공휴,야간","varjeung":"변증","acu":"경혈","spec":"투자","heat":"","note":"","total":"29,960","self":"5,900"},{"code":"55","name":"형개연교탕","price":"1323","drug":"형개연교탕 1323","exam":"재진야간","time":"공휴,야간","varjeung":"","acu":"이체","spec":"투자","heat":"HOT","note":"","total":"29,880","self":"5,900"}];
+  var META = {"total": 95, "non5900": 5, "generated": "2026-12-30"};
+
+  var COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
+
+  function $(sel) { return document.querySelector(sel); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function buildCopy(d) {
+    var parts = [];
+    parts.push('약 ' + (d.code ? d.code + ' ' : '') + d.name + (d.price ? ' ' + d.price : ''));
+    parts.push('진찰료 ' + d.exam);
+    parts.push('시간 ' + d.time);
+    if (d.varjeung) parts.push('변증');
+    if (d.acu) parts.push('침술 ' + d.acu);
+    if (d.spec) parts.push('특수침 ' + d.spec);
+    if (d.heat) parts.push('열치료 ' + d.heat);
+    if (d.note) parts.push('비고 ' + d.note);
+    parts.push('총액 ' + d.total + '원');
+    parts.push('본인부담금 ' + d.self + '원');
+    return parts.join(' · ');
+  }
+
+  // ---- prepare data ----
+  DATA.forEach(function (d) {
+    d.key = d.code || 'none';
+    d.examGroup = d.exam.indexOf('초진') === 0 ? '초진' : '재진';
+    d.selfNum = Number(String(d.self).replace(/[^0-9]/g, ''));
+    d.highlight = d.selfNum !== 5900;
+    d.hay = [
+      d.code, d.name, d.drug, d.exam, d.time, d.varjeung, d.acu, d.spec, d.heat, d.note,
+      d.total, d.total + '원', d.self, d.self + '원', d.selfNum
+    ].join(' ').toLowerCase();
+    d.hayC = d.hay.replace(/\s+/g, '');
+    d.hayN = d.hay.replace(/[\s,+]/g, '');
+    d.copy = buildCopy(d);
+  });
+
+  var NON5900 = DATA.filter(function (d) { return d.highlight; }).length;
+
+  var DRUGS = [];
+  DATA.forEach(function (d) {
+    var g = null;
+    for (var i = 0; i < DRUGS.length; i++) { if (DRUGS[i].key === d.key) { g = DRUGS[i]; break; } }
+    if (!g) { g = { key: d.key, code: d.code, name: d.name, count: 0 }; DRUGS.push(g); }
+    g.count++;
+  });
+
+  var state = { q: '', drug: 'all', exam: 'all', time: 'all', self: 'all' };
+
+  // ---- controls ----
+  var chipDefs = [{ key: 'all', label: '전체', count: DATA.length }].concat(
+    DRUGS.map(function (g) { return { key: g.key, label: (g.code ? g.code + ' ' : '') + g.name, count: g.count }; })
+  );
+
+  var drugChipsEl = $('#drugChips');
+  var tbody = $('#tbody');
+  var mobileView = $('#mobileView');
+  var desktopView = $('#desktopView');
+  var emptyState = $('#emptyState');
+  var summaryEl = $('#summary');
+  var searchInput = $('#search');
+  var clearBtn = $('#clearSearch');
+  var resetBtn = $('#resetBtn');
+
+  drugChipsEl.innerHTML = chipDefs.map(function (c) {
+    return '<button type="button" class="chip" data-drug="' + esc(c.key) + '" aria-pressed="false">' + esc(c.label) +
+      ' <span class="cnt">(' + c.count + ')</span></button>';
+  }).join('');
+
+  var SEGS = {
+    exam: { el: '#examSeg', defs: [{ v: 'all', label: '전체' }, { v: '초진', label: '초진' }, { v: '재진', label: '재진' }] },
+    time: { el: '#timeSeg', defs: [{ v: 'all', label: '전체' }, { v: '평일,주간', label: '평일,주간' }, { v: '공휴,야간', label: '공휴,야간' }] },
+    self: { el: '#selfSeg', defs: [{ v: 'all', label: '전체' }, { v: 'non5900', label: '5,900원 외만' }] }
+  };
+  Object.keys(SEGS).forEach(function (k) {
+    $(SEGS[k].el).innerHTML = SEGS[k].defs.map(function (o) {
+      return '<button type="button" data-seg="' + k + '" data-val="' + esc(o.v) + '" aria-pressed="false">' + esc(o.label) + '</button>';
+    }).join('');
+  });
+
+  // ---- render ----
+  function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+  function getFiltered() {
+    var q = norm(state.q);
+    var tokens = q ? q.split(' ').filter(Boolean) : [];
+    return DATA.filter(function (d) {
+      if (state.drug !== 'all' && d.key !== state.drug) return false;
+      if (state.exam !== 'all' && d.examGroup !== state.exam) return false;
+      if (state.time !== 'all' && d.time !== state.time) return false;
+      if (state.self === 'non5900' && !d.highlight) return false;
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i];
+        if (d.hay.indexOf(t) === -1 && d.hayC.indexOf(t) === -1 && d.hayN.indexOf(t) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function cell(v) { return v ? esc(v) : '<span class="dim">—</span>'; }
+
+  function drugParts(d) {
+    var h = '';
+    if (d.code) h += '<span class="drug-code">' + esc(d.code) + '</span>';
+    h += '<span class="drug-name">' + esc(d.name) + '</span>';
+    if (d.price) h += '<span class="drug-price">' + esc(d.price) + '</span>';
+    return h;
+  }
+
+  function copyBtn(d) {
+    return '<button type="button" class="copy-btn" data-copy="' + esc(d.copy) + '" aria-label="' + esc(d.name + ' ' + d.exam + ' ' + d.time + ' 조합 복사') + '">' + COPY_ICON + '<span>복사</span></button>';
+  }
+
+  function desktopRow(d) {
+    var hl = d.highlight ? ' highlight' : '';
+    var examCls = d.examGroup === '초진' ? ' first' : ' re';
+    return '<tr class="item' + hl + '">'
+      + '<td class="c-drug">' + drugParts(d) + '</td>'
+      + '<td><span class="badge exam' + examCls + '">' + esc(d.exam) + '</span></td>'
+      + '<td><span class="badge time">' + esc(d.time) + '</span></td>'
+      + '<td>' + cell(d.varjeung) + '</td>'
+      + '<td>' + cell(d.acu) + '</td>'
+      + '<td>' + cell(d.spec) + '</td>'
+      + '<td>' + cell(d.heat) + '</td>'
+      + '<td>' + cell(d.note) + '</td>'
+      + '<td class="num">' + esc(d.total) + '<span class="unit">원</span></td>'
+      + '<td class="num"><span class="pill' + (d.highlight ? ' amber' : '') + '">' + esc(d.self) + '<span class="unit">원</span></span></td>'
+      + '<td class="c-copy">' + copyBtn(d) + '</td>'
+      + '</tr>';
+  }
+
+  function mobileCard(d) {
+    var hl = d.highlight ? ' highlight' : '';
+    var examCls = d.examGroup === '초진' ? ' first' : ' re';
+    var tags = '';
+    if (d.varjeung) tags += '<span class="tag flag">' + esc(d.varjeung) + '</span>';
+    if (d.acu) tags += '<span class="tag"><span class="k">침술</span>' + esc(d.acu) + '</span>';
+    if (d.spec) tags += '<span class="tag"><span class="k">특수침</span>' + esc(d.spec) + '</span>';
+    if (d.heat) tags += '<span class="tag"><span class="k">열치료</span>' + esc(d.heat) + '</span>';
+    if (d.note) tags += '<span class="tag"><span class="k">비고</span>' + esc(d.note) + '</span>';
+    return '<article class="mcard' + hl + '">'
+      + '<div class="mcard-top"><div class="mcard-drug">' + drugParts(d) + '</div>' + copyBtn(d) + '</div>'
+      + '<div class="mcard-badges"><span class="badge exam' + examCls + '">' + esc(d.exam) + '</span><span class="badge time">' + esc(d.time) + '</span></div>'
+      + '<div class="mcard-money">'
+      + '<span class="money"><span class="label">총액</span> ' + esc(d.total) + '<span class="unit">원</span></span>'
+      + '<span class="money"><span class="label">본인부담금</span> <span class="pill' + (d.highlight ? ' amber' : '') + '">' + esc(d.self) + '<span class="unit">원</span></span></span>'
+      + '</div>'
+      + (tags ? '<div class="mcard-tags">' + tags + '</div>' : '')
+      + '</article>';
+  }
+
+  function render() {
+    var rows = getFiltered();
+    var has = rows.length > 0;
+
+    tbody.innerHTML = rows.map(desktopRow).join('');
+    mobileView.innerHTML = rows.map(mobileCard).join('');
+    desktopView.hidden = !has;
+    mobileView.hidden = !has;
+    emptyState.classList.toggle('show', !has);
+
+    var pills = [];
+    if (state.drug !== 'all') {
+      var g = null;
+      for (var i = 0; i < DRUGS.length; i++) { if (DRUGS[i].key === state.drug) { g = DRUGS[i]; break; } }
+      pills.push('약: ' + (g ? (g.code ? g.code + ' ' : '') + g.name : state.drug));
+    }
+    if (state.exam !== 'all') pills.push('진찰료: ' + state.exam);
+    if (state.time !== 'all') pills.push('시간: ' + state.time);
+    if (state.self !== 'all') pills.push('본인부담금: 5,900원 외');
+    if (norm(state.q)) pills.push('검색: “' + state.q.trim() + '”');
+
+    summaryEl.innerHTML =
+      '<span class="summary-count">총 ' + DATA.length + '건 중 <b id="shownCount">' + rows.length + '건</b> 표시</span>'
+      + pills.map(function (p) { return '<span class="cond">' + esc(p) + '</span>'; }).join('')
+      + '<span class="legend"><span class="swatch"></span>음영: 본인부담금 5,900원 외 ' + NON5900 + '건</span>';
+
+    var chips = drugChipsEl.querySelectorAll('.chip');
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].setAttribute('aria-pressed', chips[c].getAttribute('data-drug') === state.drug ? 'true' : 'false');
+    }
+    Object.keys(SEGS).forEach(function (k) {
+      var btns = $(SEGS[k].el).querySelectorAll('button');
+      for (var b = 0; b < btns.length; b++) {
+        btns[b].setAttribute('aria-pressed', btns[b].getAttribute('data-val') === state[k] ? 'true' : 'false');
+      }
+    });
+    clearBtn.hidden = searchInput.value.length === 0;
+    resetBtn.classList.toggle('active', !!(norm(state.q) || state.drug !== 'all' || state.exam !== 'all' || state.time !== 'all' || state.self !== 'all'));
+  }
+
+  // ---- events ----
+  drugChipsEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.chip') : null;
+    if (!b) return;
+    state.drug = b.getAttribute('data-drug');
+    render();
+  });
+
+  Object.keys(SEGS).forEach(function (k) {
+    $(SEGS[k].el).addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b || !b.getAttribute('data-seg')) return;
+      state[b.getAttribute('data-seg')] = b.getAttribute('data-val');
+      render();
+    });
+  });
+
+  function onSearchInput() {
+    state.q = searchInput.value;
+    render();
+  }
+  searchInput.addEventListener('input', onSearchInput);
+  searchInput.addEventListener('compositionend', onSearchInput);
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && searchInput.value) {
+      e.preventDefault();
+      searchInput.value = '';
+      state.q = '';
+      render();
+    }
+  });
+  clearBtn.addEventListener('click', function () {
+    searchInput.value = '';
+    state.q = '';
+    render();
+    searchInput.focus();
+  });
+
+  function resetAll() {
+    state.q = ''; state.drug = 'all'; state.exam = 'all'; state.time = 'all'; state.self = 'all';
+    searchInput.value = '';
+    render();
+  }
+  resetBtn.addEventListener('click', resetAll);
+  $('#resetEmpty').addEventListener('click', resetAll);
+
+  // ---- copy ----
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1600);
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.copy-btn') : null;
+    if (!btn) return;
+    var text = btn.getAttribute('data-copy') || '';
+    copyText(text).then(function (ok) {
+      if (ok) {
+        showToast('복사됨');
+        btn.classList.add('done');
+        setTimeout(function () { btn.classList.remove('done'); }, 1200);
+      } else {
+        showToast('복사에 실패했습니다');
+      }
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
